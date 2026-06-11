@@ -67,7 +67,9 @@ If you only want the bottom-line "what do I order to make this work",
 it is essentially **two parcels**:
 
 **A. A tiny 1090 MHz ADS-B receiver — USB stick + antenna.**
-A short, telescopic 1090 MHz antenna plus an RTL-SDR-based USB dongle.
+A short, telescopic 1090 MHz antenna plus an RTL-SDR-based USB dongle. A more
+compact antenna also works: [shorter 1090 MHz antenna](https://amzn.eu/d/06Qrm39Q) (depending on your
+coax/antenna connectors you may need [female–female SMA adapters](https://amzn.eu/d/06Qrm39Q)).
 Plugs into the Pi's USB port; the antenna sits anywhere with a clear
 view of the sky (a windowsill is usually enough for 100-200 km range).
 Example kit, just to anchor the picture in your head:
@@ -83,6 +85,12 @@ a microSD card (16 GB+, endurance grade like SanDisk High Endurance),
 a USB-C power supply, and an Ethernet cable *or* your Wi-Fi credentials.
 Example:
 [Raspberry Pi 5 starter kit](https://amzn.eu/d/0gSlAqV8).
+
+**C. (Optional) A piezo buzzer for audible alerts.**
+A tiny passive piezo that beeps a transit countdown straight from the Pi's
+GPIO — no monitor needed. Two jumpers across GPIO13 ↔ GND, no extra parts.
+Example: [piezo buzzer](https://amzn.eu/d/0bKdLEn7). Wiring + signals are in the 3D-Prints and
+display docs.
 
 **That's it.** Plug the dongle into the Pi, antenna into the dongle, Pi
 into your network, follow the one-liner installer below, and from then
@@ -127,8 +135,8 @@ for the cases where you want to push the setup further.
 | **microSD card** (≥ 16 GB, A1/A2 endurance) | Boot media. SanDisk High Endurance / Samsung PRO Endurance recommended — the SQLite history and lifecycle snapshot write small batches continuously. |
 | **USB-C power supply** (5 V / 5 A) | Official Raspberry Pi 5 PSU or equivalent. Skip if you go the PoE route below. |
 | **RTL-SDR USB stick** (RTL2832U + R820T2 tuner) | The 1090 MHz ADS-B receiver. The **RTL-SDR Blog v3** is the de-facto standard — clean clock, metal case, bias-T for active antennas. Any clone works as long as it decodes 1090 MHz Mode S. |
-| **1090 MHz ADS-B antenna** | A FlightAware 1090 MHz outdoor antenna or any λ/4 mag-mount tuned for 1090 MHz. Sky view = range. |
-| **Coax + adapters** | SMA male ↔ whatever your antenna terminates in. Short and shielded — every dB lost on the cable is range lost. |
+| **1090 MHz ADS-B antenna** | A FlightAware 1090 MHz outdoor antenna or any λ/4 mag-mount tuned for 1090 MHz. Sky view = range. A compact option: [shorter 1090 MHz antenna](https://amzn.eu/d/06Qrm39Q). |
+| **Coax + adapters** | SMA male ↔ whatever your antenna terminates in. Short and shielded — every dB lost on the cable is range lost. [Female–female SMA adapters](https://amzn.eu/d/06Qrm39Q) are often needed to mate the coax to the antenna/dongle. |
 | **Network** | Ethernet *or* Wi-Fi to a router that can reach the Pi from your browser. The HTTP API is unauthenticated; keep the Pi on a trusted LAN or front it with a reverse proxy. |
 
 ### Optional / situational
@@ -136,7 +144,7 @@ for the cases where you want to push the setup further.
 | Item | When you want it |
 |---|---|
 | **3D-printed stand / case** | A printable desk stand that holds the Pi 5, the 4.2" e-paper panel and the RTL-SDR dongle in one unit (plus separate Pi-5 and e-paper cases). STL files, a photo, and the buzzer wiring are in **[3D-Prints/](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/3D-Prints/README.md)**. |
-| **Piezo buzzer** (any small passive piezo) | Audible transit alerts — a rising chord when a candidate appears, a falling one when it's gone, an accelerating countdown, and an entry chord at the actual disc transit. Two jumpers, no extra parts: **GPIO13 (pin 33) ↔ buzzer ↔ GND (pin 34)**. Wiring + tuning: **[3D-Prints/README.md](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/3D-Prints/README.md#piezo-buzzer--wiring-the-optimal-default)** and **[display/README.md](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/display/README.md#audio-buzzer-optional)**. |
+| **Piezo buzzer** (any small passive piezo) | Audible transit alerts — a rising chord when a candidate appears, a falling one when it's gone, an accelerating countdown, and an entry chord at the actual disc transit. Two jumpers, no extra parts: **GPIO13 (pin 33) ↔ buzzer ↔ GND (pin 34)**. [Example buzzer](https://amzn.eu/d/0bKdLEn7). Wiring + tuning: **[3D-Prints/README.md](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/3D-Prints/README.md#piezo-buzzer--wiring-the-optimal-default)** and **[display/README.md](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/display/README.md#audio-buzzer-optional)**. |
 | **Waveshare PoE HAT** (or equivalent IEEE 802.3af/at HAT) | If you want **PoE-only operation** — single Ethernet cable provides power *and* network, no USB-C PSU needed. Mounts on the Pi 5's 40-pin GPIO header. Verify the HAT's spec matches the Pi 5 power budget (≥ 5 V/5 A continuous including ADS-B-stick draw). |
 | **Active LNA** (Uputronics / RTL-SDR Blog) at the antenna feedpoint | Pulls weaker / further aircraft out of the noise; powered via the RTL-SDR's bias-T. Only worth it if you're seeing < 200 km range. |
 | **1090 MHz bandpass / SAW filter** | Cuts strong out-of-band signals (FM broadcast, cellular) that can desensitise the RTL. Often built into the LNAs above. |
