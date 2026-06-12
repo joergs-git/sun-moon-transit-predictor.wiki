@@ -46,6 +46,11 @@ Predicts and detects aircraft — and satellites (**ISS, Hubble, Tiangong**) —
 - [Status](Reference#status)
 - [Trivia & statistical insights](Reference#trivia--statistical-insights)
 
+### [🛰 Public satellite-transit alerts — free signup](https://joergs-git.github.io/sun-moon-transit-predictor/alerts/)
+Subscribe with just your location to get a **Pushover 24–48 h before the ISS, Hubble or Tiangong crosses the Sun or Moon at your site** — exact second, promo link, one-click unsubscribe. No account needed. Runs as a **GitHub Actions cron worker** (3×/day) that re-uses this repo's prediction engine *read-only* (nothing in `src/` changes); signup page hosted on **GitHub Pages**, subscribe/confirm/unsubscribe via Supabase Edge Functions.
+- [📡 Signup page ↗](https://joergs-git.github.io/sun-moon-transit-predictor/alerts/)
+- [Setup & internals (`alerts/README.md`)](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/alerts/README.md)
+
 ---
 
-*Also: [main README](https://github.com/joergs-git/sun-moon-transit-predictor#readme) · [E-paper & buzzer details](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/display/README.md) · [3D-printed stand](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/3D-Prints/README.md)*
+*Also: [main README](https://github.com/joergs-git/sun-moon-transit-predictor#readme) · [E-paper & buzzer details](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/display/README.md) · [3D-printed stand](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/3D-Prints/README.md) · [public transit-alert signup ↗](https://joergs-git.github.io/sun-moon-transit-predictor/alerts/)*
