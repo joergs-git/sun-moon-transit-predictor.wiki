@@ -6,7 +6,9 @@
 - [Web UI](#web-ui)
 - [E-paper display (optional, v0.31.0)](#e-paper-display-optional-v0310)
 - [Pushover setup & test push](#pushover-setup--test-push)
-- [ISS transits (v0.9.0)](#iss-transits-v090)
+- [Satellite transits — ISS, Hubble & Tiangong](#satellite-transits--iss-hubble--tiangong-v090-multi-sat-v0320)
+  - [Can you actually photograph it? — the numbers](#can-you-actually-photograph-it--the-numbers)
+  - [How precisely is the transit point predicted?](#how-precisely-is-the-transit-point-predicted)
 
 ---
 
@@ -348,33 +350,50 @@ journalctl -u stp.service -f | grep -iE 'push|notif'
 ```
 
 
-## ISS transits (v0.9.0)
+## Satellite transits — ISS, Hubble & Tiangong (v0.9.0; multi-sat v0.32.0)
 
 
-The International Space Station is predicted alongside aircraft and shown in
+Satellites are predicted alongside aircraft and shown in
 **LIVE-TRACKING-SIGNALS**, **History** and the **FOV preview**, in front of
-both the Sun and the Moon, with its own cyan highlight + 🛰 badge (and a
-small station glyph instead of an aircraft silhouette in the sketch).
+both the Sun and the Moon, with their own cyan highlight + 🛰 badge (and a
+small satellite glyph instead of an aircraft silhouette in the sketch).
+
+Since **v0.32.0** this is no longer ISS-only. Three satellites ship as
+defaults — the **ISS**, the **Hubble Space Telescope (HST)** and the Chinese
+**Tiangong** station (CSS / Tianhe core) — each running the *identical*
+prediction pipeline. The prediction is the easy part; whether you can
+actually *photograph* the result differs enormously between them (see
+[Can you actually photograph it?](#can-you-actually-photograph-it--the-numbers)
+below).
+
+| Target | NORAD | shows as | apparent size (overhead) | difficulty |
+|---|---|---|---|---|
+| **ISS** | 25544 | 🛰 ISS | ~50″ long | the easy one — resolvable as a shape |
+| **Tiangong** (CSS) | 48274 | 🛰 CSS | ~20″ | next-easiest after the ISS |
+| **Hubble** (HST) | 20580 | 🛰 HST | ~5″ × 1.6″ | hard — see the numbers |
 
 * **Offline, dependency-free.** Position comes from an embedded **SGP4**
   propagator (`src/sgp4.js`, validated against the official Spacetrack
   #3 / Vallado *88888* verification vectors) applied to a local TLE file —
   the running service never touches the network for this.
-* **The TLE.** The feature stays inactive ("no ISS info" in Sky-now) until
-  `data/iss.tle` exists. Since v0.10.3 `scripts/install-pi5.sh` does an
-  initial fetch **and** installs a daily **`stp-tle.timer`** (05:40 ± 20 min,
-  Persistent) — so on a normal Pi install ISS info just appears and stays
-  fresh. Re-run `install-pi5.sh` once if you upgraded from < v0.10.3.
+* **The TLEs.** Each satellite stays inactive until its TLE exists on disk
+  (`data/iss.tle`, `data/hst.tle`, `data/tiangong.tle`). Since v0.10.3
+  `scripts/install-pi5.sh` does an initial fetch **and** installs a daily
+  **`stp-tle.timer`** (05:40 ± 20 min, Persistent) — so on a normal Pi install
+  the satellite info just appears and stays fresh. Re-run `install-pi5.sh`
+  once if you upgraded from < v0.10.3.
 
   ```bash
   # see / force a refresh:
   systemctl list-timers | grep stp-tle
-  node scripts/refresh-tle.js          # → data/iss.tle (Celestrak, CATNR 25544)
+  node scripts/refresh-tle.js          # → data/{iss,hst,tiangong}.tle (Celestrak)
+  node scripts/refresh-tle.js /path/iss.tle   # legacy: ISS only, explicit path
   systemctl start stp-tle.service      # same, via the timer's unit
   ```
-  An ISS TLE older than ~3 days noticeably degrades transit timing; the
-  daily timer keeps it current. No network at install time? The timer
-  retries — or run the command above once you're online.
+  A TLE older than ~3 days noticeably degrades transit timing; the daily
+  timer keeps it current. One satellite being momentarily unreachable does
+  **not** fail the refresh of the others. No network at install time? The
+  timer retries — or run the command above once you're online.
 
 * **Tuning** (`config/service.json → iss`): `horizonMs` (how far ahead to
   scan for the next Sun/Moon transit, default **14 days** — these are weeks
@@ -382,30 +401,130 @@ small station glyph instead of an aircraft silhouette in the sketch).
   scan is O(horizon)), `visibleHorizonMs` (next-visible-pass cap, default
   **30 days**; cheap — the scan returns at the first pass found),
   `recomputeMs` (scan cadence, default 10 min), `thresholdDeg` /
-  `looseThresholdDeg`. Set `"enabled": false` to switch it off entirely.
-* An ISS transit is written to History like any transit and feeds the
+  `looseThresholdDeg`. The extra satellites live in the **`iss.satellites`**
+  array — each `{ name, tag, catnr, tlePath, typeDesc, enabled }`; set
+  `enabled: false` (or drop the entry) to switch one off, add your own by
+  NORAD catalogue number. Set the whole block's `"enabled": false` to switch
+  satellites off entirely.
+* A satellite transit is written to History like any transit and feeds the
   **Disc xing** column (its angular rate is huge, so the full-disc crossing
-  time is well under a second).
-* **Pushover (v0.10.0).** ISS transits ride the same notifier path as
+  time is well under a second — see the numbers below).
+* **Pushover (v0.10.0).** Satellite transits ride the same notifier path as
   aircraft, so you get a heads-up the moment a Sun/Moon transit is
   predicted (and again ±30 s before). Titles read `🛰 ISS Sun transit
-  predicted …`. Disable per the usual `pushover` settings if unwanted.
-* **Next visible pass (v0.10.0).** The Sky-now panel shows the next
-  naked-eye ISS pass for the site — station above 20°, sky dark (Sun below
+  predicted …` (or `HST` / `CSS`). Disable per the usual `pushover` settings.
+* **Next visible pass (v0.10.0, ISS only).** The Sky-now panel shows the next
+  naked-eye **ISS** pass for the site — station above 20°, sky dark (Sun below
   −6°, "after dusk") and the ISS sunlit (offline cylindrical Earth-shadow
-  test). It is a *visibility* line, independent of any disc transit.
+  test). It is a *visibility* line, independent of any disc transit. (HST and
+  Tiangong get transit prediction but not this naked-eye-pass widget.)
 * **Alert-learning** hit/surprise/graze rates are an ADS-B-traffic quality
-  signal and therefore *exclude* ISS rows (a deliberately-hunted orbital
-  event would otherwise skew them); the ISS still appears in the History
+  signal and therefore *exclude* satellite rows (a deliberately-hunted orbital
+  event would otherwise skew them); the satellites still appear in the History
   table itself.
 
-### Good to know — ISS transit prediction is only reliable a few days out
+### Can you actually photograph it? — the numbers
+
+A satellite transit lasts **well under a second** and the target is **tiny**.
+Whether it is worth chasing comes down to three numbers: apparent **size**,
+your **plate scale** (arcsec per pixel) and the **seeing**. Here is the maths,
+worked out, so you can judge your own rig.
+
+**1 — Apparent size = physical size ÷ distance.** An object of length `L` at
+slant range `R` subtends `L / R` radians (× 206 265 = arcsec):
+
+| Target | length / diameter | typical range | **overhead** | at 30° elevation |
+|---|---|---|---|---|
+| **ISS** | 109 m / 73 m | 420 km | **54″ / 36″** | 32″ / 21″ |
+| **Tiangong** | 37 m | 390 km | **~20″** | ~12″ |
+| **Hubble** | 13.2 m / 4.2 m | 535 km | **5.1″ / 1.6″** | 3.0″ / 1.0″ |
+| a typical 2 m satellite | 2 m | 600 km | **0.7″** | 0.4″ |
+
+So Hubble is ~**10× smaller** than the ISS. That single fact is why the ISS
+resolves into a recognisable shape and HST barely does.
+
+**2 — Plate scale decides if the shape is resolved.** Plate scale =
+`206 265 × pixel_size / focal_length` (arcsec/px). For the project's
+reference camera (ASI174MM, **5.86 µm** pixels) at the documented **714 mm**
+effective focal length: `206265 × 0.00586 / 714 ≈` **1.69″/px**. Hubble at
+5.1″ is then **~3 px** long, ~1 px wide — a smudge, not a telescope shape:
+
+| focal length | arcsec/px | ISS (54″) | Tiangong (20″) | HST (5.1″) |
+|---|---|---|---|---|
+| 500 mm | 2.42″ | 22 px | 8 px | 2.1 px |
+| **714 mm** (reference) | **1.69″** | 32 px | 12 px | **3.0 px** |
+| 1500 mm | 0.81″ | 67 px | 25 px | 6.3 px |
+| 2800 mm | 0.43″ | 125 px | 47 px | 11.8 px |
+
+To see Hubble *as a shape* you want ~0.4–0.8″/px → **1500–2800 mm** focal,
+where it becomes 6–12 px. But then the **seeing** (atmospheric blur, typically
+**1–3″**) becomes the hard limit: there is no point sampling at 0.4″/px if the
+air smears everything to 2″. Excellent, steady seeing (≤ 2″) is mandatory for
+HST; the ISS shrugs the same seeing off because it is 50″ to begin with.
+
+**3 — The transit is brutally short.** All three sweep the sky at roughly
+**0.7–0.8°/s**, so they cross a 0.5° solar/lunar disc in about:
+
+> `0.5° ÷ 0.75°/s ≈` **0.67 s** — typically **0.5–1 s**.
+
+That means a **high frame rate is non-negotiable**: at 30 fps you capture ~20
+frames across the whole disc and maybe **1–2** while the object is actually on
+it; at **100–200 fps** you get a usable burst. A global-shutter mono camera
+(the ASI174MM is one) at full speed on a cropped ROI is the right tool.
+
+### How precisely is the transit *point* predicted?
+
+This is the question that decides a long-focal-length, narrow-FOV attempt.
+Two independent error sources, from the SGP4 + TLE propagation:
+
+* **Timing (along-track).** A fresh (< 1 day) TLE has ~1 km of along-track
+  error; at the satellite's ground speed that is only **~0.13 s** of timing
+  error — negligible against a 0.5–1 s transit. **Fix:** record a **2–4 s**
+  high-fps window centred on the prediction and the timing error vanishes
+  inside the buffer.
+* **Position on the disc (cross-track).** This is the hard one. The angular
+  error at your eyepiece = `position_error / slant_range`. At ~500 km range a
+  **1 km** cross-track TLE error is `1/500` rad ≈ **6.9′ ≈ 23 % of the 0.5°
+  disc** — so a fresh TLE tells you reliably *whether* it transits and
+  *roughly where* on the disc, but not the exact chord. And the centre-line
+  **corridor on the ground** (where you'd see a central transit) is only
+  `disc_radius × range ≈ 0.25° × 500 km ≈` **4–5 km wide**.
+
+Because that error grows **1–3 km/day**, a prediction more than ~3 days out
+(3–9 km drift > corridor width) can flip *transit ↔ miss* with each TLE
+refresh. That is exactly why this tool only pushes/logs a transit inside
+**`iss.notifyWithinMs` = 72 h** (see the next section) — and it is physics,
+not a bug.
+
+**The fundamental trade-off.** Longer focal length resolves the satellite
+(more px on target) **but shrinks the FOV** — at 2000 mm the ASI174MM frame is
+only ~0.32° × 0.20°, *smaller than the disc*: Moon-only, a limb section, and
+the object must thread that exact window. Widen the FOV to make the catch
+easier and the object shrinks back to a few pixels. You cannot beat this
+optically; the professionals beat it operationally:
+
+1. **Freshest possible TLE** (hours old) → corridor known to ~1 km.
+2. **Be mobile** — drive onto the predicted centre line (to a few hundred
+   metres) for a *central* transit. A fixed rig essentially waits for a
+   corridor to pass over its own spot.
+3. **Frame just wide enough** to absorb the residual error, then **crop** —
+   fewer pixels on target, but a guaranteed catch.
+4. Or pick the easy targets first: **ISS (~50″)**, then **Tiangong (~20″)**,
+   where pixels-on-target are generous and seeing is forgiving.
+
+This tool gives you the *when / which body / separation* for **your fixed
+location** with the 72 h trust window — for all three satellites. It does not
+yet tell you how far the centre line misses you by (a possible future
+"centre-line offset" feature).
+
+### Good to know — satellite transit prediction is only reliable a few days out
 
 SGP4 propagated from a TLE drifts roughly **1–3 km/day cross-track** (more
-after a reboost). The ISS transit *centre line* is only a few km wide and
+after an ISS reboost). The transit *centre line* is only ~4–5 km wide and
 the Sun/Moon disc is 0.5°, so a transit predicted **> ~3 days** ahead is
 essentially noise: it appears, then **vanishes after the next daily TLE
-refresh** (and a different phantom may appear). This is physics, not a bug.
+refresh** (and a different phantom may appear). This is physics, not a bug,
+and applies to all three satellites equally.
 
 Consequences in this tool (v0.10.9+):
 

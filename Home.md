@@ -1,6 +1,6 @@
 # 🛰 Sun-Moon Transit Predictor — Wiki
 
-Predicts and detects aircraft (and ISS) transits across the **Sun and Moon disc** from a fixed observer, end-to-end on a **Raspberry Pi 5** with `dump1090-fa`, a web UI, an optional e-paper panel + buzzer, and Pushover alerts.
+Predicts and detects aircraft — and satellites (**ISS, Hubble, Tiangong**) — transiting across the **Sun and Moon disc** from a fixed observer, end-to-end on a **Raspberry Pi 5** with `dump1090-fa`, a web UI, an optional e-paper panel + buzzer, and Pushover alerts.
 
 
 ![Pi 5 + e-paper stand with ADS-B dongle — and a real H-alpha Sun transit behind](https://raw.githubusercontent.com/joergs-git/sun-moon-transit-predictor/main/3D-Prints/sunmoon-adsb-casestand.jpg)
@@ -23,7 +23,8 @@ Predicts and detects aircraft (and ISS) transits across the **Sun and Moon disc*
 - [Web UI](Usage#web-ui)
 - [E-paper display (optional, v0.31.0)](Usage#e-paper-display-optional-v0310)
 - [Pushover setup & test push](Usage#pushover-setup--test-push)
-- [ISS transits (v0.9.0)](Usage#iss-transits-v090)
+- [Satellite transits — ISS, Hubble & Tiangong](Usage#satellite-transits--iss-hubble--tiangong-v090-multi-sat-v0320)
+  - [Can you actually photograph it? — the numbers](Usage#can-you-actually-photograph-it--the-numbers)
 
 ### [⚙️ Advanced — watchlist, triggers, internals](Advanced)
 - [Predictive watchlist (24 h preview)](Advanced#predictive-watchlist-24-h-preview)
