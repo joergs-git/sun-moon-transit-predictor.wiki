@@ -9,6 +9,7 @@
 - [Satellite transits — ISS, Hubble & Tiangong](#satellite-transits--iss-hubble--tiangong-v090-multi-sat-v0320)
   - [Can you actually photograph it? — the numbers](#can-you-actually-photograph-it--the-numbers)
   - [How precisely is the transit point predicted?](#how-precisely-is-the-transit-point-predicted)
+- [Sky-target passes — satellite × deep-sky object](#sky-target-passes--shoot-a-satellite-crossing-a-deep-sky-object-v0340)
 
 ---
 
@@ -610,3 +611,83 @@ This is why the predictor (**v0.15.0**):
 | 30° | ~22 km | ~2.0 | practical entry point — much steadier |
 | 45° | ~15.5 km | ~1.4 | very good |
 | 60–90° | 11–13 km | ~1.0–1.15 | optimal (also best for transit photos) |
+
+---
+
+## Sky-target passes — shoot a satellite crossing a deep-sky object (v0.34.0+)
+
+A second, optional mode: instead of a satellite crossing the **Sun or Moon**,
+predict + auto-capture a satellite (ISS / HST / Tiangong) crossing the **framed
+field of a deep-sky object, star or planet** — then composite that frame with a
+separately-stacked background. The two layers are shot **decoupled**: the
+background is a normal long exposure / stack; the predictor only needs the
+satellite's path through the field and the **exact trigger time**.
+
+> **Opt-in.** It ships **off** — turn it on under ⚙ Settings → **Sky targets**
+> → *Enabled*. The Sun/Moon transit prediction for ISS/HST/Tiangong always runs
+> regardless; this adds the deep-sky-field scan.
+
+### The Sky-target plan ("Drehbuch")
+When enabled, a **Sky-target plan** panel appears at the top of the page: a
+time-sorted timeline of every upcoming satellite × object pass.
+
+| Column | Meaning |
+|---|---|
+| When | predicted closest-approach time |
+| Object | the framed sky target |
+| Sat | 🛰 ISS / HST / CSS (Tiangong) |
+| Type | **transit** (through the object/disc) vs **field** (within the framed FOV) |
+| El | satellite elevation at closest approach |
+| Miss | closest approach to the field centre (arcmin / °) |
+| In field | how long the satellite stays in the frame |
+| Conf. | **prediction confidence** — see below |
+
+**Confidence (🟢🟡🟠🔴)** comes from the **TLE age at the event**: a far-future
+pass uses elements that will be days stale by then, so its cross-track position
+is uncertain to kilometres → arcminutes in a narrow field. The daily TLE refresh
+shrinks this as the event nears, so a `🟠 grob` event days out becomes
+`🟢 sicher` closer in. Thresholds: 🟢 < 1 d · 🟡 1–3 d · 🟠 3–6 d · 🔴 > 6 d
+(the ISS is capped at 🟡 beyond ~2 d because its monthly reboosts invalidate
+SGP4 abruptly). A ⚠ flags two events too close to catch with one scope; 🌑 marks
+a satellite in Earth's shadow (not sunlit → invisible).
+
+**Two views (toggle "next opportunity"):**
+- **Horizon** (default) — every pass in the next *plan horizon* days.
+- **Next opportunity** — the **soonest pass per object × satellite** across the
+  full scan horizon, so you can see *when each object's chance first comes into
+  reach* even if it's still weeks out.
+
+These events naturally **cluster in twilight**: the satellite must be **sunlit**
+*and* the sky **dark** to be a visible point, which only overlaps near dusk/dawn.
+
+### Pointing the scope — "🔭 Scope target"
+A pulldown in the header (between the title and the clock, shown when the
+SharpCap trigger is enabled) sets **what your telescope is pointed at**:
+- **Auto / Sun / Moon** — the usual aircraft & ISS disc-transit capture.
+- **A sky object** (only those with an upcoming pass appear) — the SharpCap
+  trigger then **arms on that object's satellite passes** instead, at the
+  predicted T-0 with your pre/post-roll. Your selection is remembered across
+  restarts.
+
+### The catalogue (Settings → Catalog)
+The objects scanned live under ⚙ Settings → **Catalog** as an editable table —
+**ID · Name · RA(h) · Dec(°) · Ø(°) · Planet** — so you can see exactly what's
+computed and add/remove/disable entries. Ships with a curated ~44-object list:
+the 20 brightest stars + 20 largest/brightest DSO across **both hemispheres**
+(LMC/SMC, η Carinae, ω Cen, 47 Tuc, M31, M42, Pleiades, Double Cluster, M8/M13
+…) + the bright planets. Coordinates are **J2000** (the engine precesses them);
+the elevation gate hides whatever never rises for your latitude.
+
+### Plan-alerts (Pushover)
+Optionally (Settings → Sky targets → *Plan alerts*) get a **Pushover the moment
+a planned pass first reaches a confidence threshold** ("this transit is firming
+up") — separate from the live transit alerts, **edge-triggered** (one push per
+event, restart-safe), with object · satellite · exact time · miss · lead ·
+confidence.
+
+### Reality check — imaging difficulty
+Prediction is the easy part. *Resolving* the satellite against a star field is
+hard: HST is only ~5″, so on a ~700 mm rig it's a ~3 px smudge; you want
+~1500–2800 mm + sub-2″ seeing + ≥100 fps for the < 1 s crossing. The ISS (~50″)
+and Tiangong (~20″) are far more forgiving — start there. See
+[the numbers](#can-you-actually-photograph-it--the-numbers) above.

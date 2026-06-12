@@ -25,6 +25,7 @@ Predicts and detects aircraft — and satellites (**ISS, Hubble, Tiangong**) —
 - [Pushover setup & test push](Usage#pushover-setup--test-push)
 - [Satellite transits — ISS, Hubble & Tiangong](Usage#satellite-transits--iss-hubble--tiangong-v090-multi-sat-v0320)
   - [Can you actually photograph it? — the numbers](Usage#can-you-actually-photograph-it--the-numbers)
+- [Sky-target passes — satellite × deep-sky object](Usage#sky-target-passes--shoot-a-satellite-crossing-a-deep-sky-object-v0340)
 
 ### [⚙️ Advanced — watchlist, triggers, internals](Advanced)
 - [Predictive watchlist (24 h preview)](Advanced#predictive-watchlist-24-h-preview)
