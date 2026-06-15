@@ -44,6 +44,33 @@ In order of likelihood:
 - **USB port** — plug the RTL-SDR into a **USB-2** port. USB-3 ports are RF-noisy at 1090 MHz and measurably reduce range.
 - **Gain** — leave the dump1090-fa default first. The log lines `adaptive: … stopping … scan here` are **normal** auto-gain tuning, not errors.
 
+### Where do I put the antenna, and what range should I expect?
+
+ADS-B at 1090 MHz is **strict line-of-sight** — whatever the antenna can
+*see*, it receives; whatever blocks the view blocks the planes almost
+completely. This dominates everything else, so placement matters far more
+than the antenna model:
+
+- **Buildings block signals immediately.** A house to your north means
+  little to no aircraft signal *from the north* — you'll see a lopsided sky
+  with a dead sector in that direction. Nothing's broken; that's the wall.
+- **Height is everything.** A small antenna at ground level realistically
+  reaches **~20–30 km**. The *same* antenna on a **rooftop** with a clear
+  horizon can reach **up to ~500 km**; a good all-round target is **~100 km**.
+- **Get it up high with a clear view.** The supplied coax is usually long
+  enough to mount the antenna higher than the Pi — a **broomstick**, a tree
+  **branch**, or the **corner/edge of the house wall** all work. Higher +
+  clearer beats expensive every time.
+- **Keep metal away.** Don't surround the antenna with metal (railings,
+  poles, roof flashing, a metal mast right next to it) — it detunes and
+  shadows the antenna. A little clearance in every direction helps.
+- **Mount it vertical.** ADS-B is vertically polarised — the antenna should
+  stand **upright (perpendicular to the ground)**, not tilted or horizontal.
+
+You can see the effect directly on the SkyAware map (`http://<pi-ip>:8080/`):
+a clear horizon gives a roughly circular coverage blob; obstructions show up
+as missing wedges pointing at whatever is blocking the sky.
+
 ### "No supported devices found" / the SDR isn't detected
 
 The Linux DVB-T TV driver grabs the stick before dump1090 can. Blacklist it
