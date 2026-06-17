@@ -32,6 +32,26 @@ Both paths call the same core (`src/stats.js`) — the API endpoints are
 | f | Typical **altitude / distance / elevation** of a real candidate | medians + p10–p90 |
 | g | When the sep prediction is **most exact** | error at ≥90 s / 30–60 s / <15 s lead |
 | h | Sun vs Moon, best hour, lead time, grazes, top routes/flights | — |
+| i | Directional **corridor** (v0.42.0) | which compass axis (N-S/E-W/…) produces your transits — antenna-aiming insight |
+| j | Capture **yield** (v0.42.0) | of the captures actually fired, what % hit a genuine on-disc transit |
+
+## Apply & self-tune (v0.42.0)
+
+The report's **recommended defaults** are interactive in the 📊 Stats modal:
+tick the ones you want and **Apply selected** — it writes them straight to the
+live SharpCap config (no Settings round-trip). The measure → recommend → apply
+loop, in two clicks.
+
+For hands-off operation there are two opt-in **self-tuning** toggles in
+**Settings → Scopes** (default off):
+- **Self-tune drift window** (`sharpcap.adaptiveDrift`) — every ~6 h, re-derives
+  `maxDriftS` from your measured closest-approach time error (p95).
+- **Self-tune elevation floor** (`sharpcap.adaptiveElevation`) — every ~6 h,
+  lowers `minElevationDeg` to a site-specific floor that keeps ~90 % of your
+  confirmed candidates (it only ever *lowers* it, never raises).
+
+Both are strictly opt-in, clamped, and logged — a hand-set value is only ever
+changed while its toggle is on.
 
 ## Example learnings (a real ~37-day dataset, Rheine / NW-Germany)
 
