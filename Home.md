@@ -5,7 +5,7 @@ Predicts and detects aircraft — and satellites (**ISS, Hubble, Tiangong**) —
 
 ![Pi 5 + e-paper stand with ADS-B dongle — and a real H-alpha Sun transit behind](https://raw.githubusercontent.com/joergs-git/sun-moon-transit-predictor/main/3D-Prints/sunmoon-adsb-casestand.jpg)
 
-**[🚀 Setup](Setup)**, **[🛰 Usage](Usage)**, **[⚙️ Advanced](Advanced)**, **[📚 Reference](Reference)**, **[❓ FAQ](FAQ)**
+**[🚀 Setup](Setup)**, **[🛰 Usage](Usage)**, **[⚙️ Advanced](Advanced)**, **[📚 Reference](Reference)**, **[📊 Stats & Learnings](Stats-and-Learnings)**, **[❓ FAQ](FAQ)**
 
 > New here and something's not working? Jump straight to **[❓ FAQ & Troubleshooting](FAQ)** — checking dump1090, empty plane lists, no alerts, updating.
 
@@ -47,6 +47,12 @@ Predicts and detects aircraft — and satellites (**ISS, Hubble, Tiangong**) —
 - [Assumptions and limitations](Reference#assumptions-and-limitations)
 - [Status](Reference#status)
 - [Trivia & statistical insights](Reference#trivia--statistical-insights)
+
+### [📊 Stats & Learnings — the history report](Stats-and-Learnings)
+- [How to generate it (browser 📊 Stats button / `npm run analyze`)](Stats-and-Learnings#how-to-generate-it)
+- [What the all-time report answers (a–h)](Stats-and-Learnings#what-it-answers)
+- [Example learnings from a real dataset](Stats-and-Learnings#example-learnings-a-real-37-day-dataset-rheine--nw-germany)
+- [Recommended defaults derived from your data](Stats-and-Learnings#recommended-defaults-the-report-derives-from-your-data)
 
 ### [❓ FAQ — common questions & troubleshooting](FAQ)
 - [Checking dump1090 / no aircraft received](FAQ#receiver-dump1090-fa)
