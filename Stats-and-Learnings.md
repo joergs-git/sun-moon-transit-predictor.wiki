@@ -74,6 +74,13 @@ denominator doesn't match the numerator. Use the "of all seen" figure.
 (<0.27°) transits: **119 in 37 days ≈ 3.2/day** — the real photographable rate.
 Tightest confirmed: 0.009° (a 33-arcsec bullseye).
 
+**How rare is a really tight pass?** Of all **10 093 detected aircraft**, only
+**0.83 %** (84) actually came **confirmed within 0.2°** — about **1 in 120**, or
+~2.3/day. The projection is far more optimistic: 688 episodes *projected* <0.2°
+(6.8 % of all detected), but only **84** (≈ 12 % of them) held that tight when
+timed. The denominator matters — the same 84 is 4.1 % of transit *episodes*, or
+14.3 % of *confirmed* transits. Quote the one that fits the question.
+
 **Time is predicted superbly; separation drifts.** Closest-approach **time**
 error: **median 1.5 s** (p95 26.4 s). Separation drift `|final − best|`:
 **median 0.31°** — large against a 0.5° disc. *Don't trust an early "0.05°!"
