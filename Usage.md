@@ -64,6 +64,32 @@ before v0.6.0 can still be pinned, but without the motion line (the
 disc + aircraft anchor point are derived from the existing
 `payload_json`).
 
+#### Sky ⟷ Sensor view (v0.43.0)
+
+The default sketch is the **sky view** — geometric N/S/E/W with elevation up.
+But a rotated and/or mirrored camera (a star diagonal or a **Lunt** internal
+mirror swaps N/S; the sensor turned 90° puts West on the short edge) means the
+sketch doesn't match what you see in SharpCap — making *"which way do I nudge
+the Sun to catch the ISS?"* abstract.
+
+The **Sky / Sensor toggle** in the FOV header redraws the same transit **exactly
+as it appears on your sensor**: the rectangle upright (landscape, like SharpCap),
+the disc with an emphasised limb, the crossing track and compass rose rotated +
+mirrored into the camera frame, and a **"move Sun →"** cue for where to nudge the
+mount.
+
+Calibrate it once with a **drift test** — *Settings → Telescope & sensor →
+Camera orientation*:
+1. In SharpCap, **turn tracking off** and watch which way the Sun drifts across
+   the sensor — that direction is **West**. Pick it in *"Sun drifts toward"*
+   (right / left / up / down).
+2. Tick *"Mirrored image"* if you use a star diagonal or a Lunt (it swaps N/S).
+
+On an **equatorial mount** that's all — the view rotates with the Sun over the
+day automatically (it tracks the parallactic angle from the body's position).
+Stored as `optics.driftWest` + `optics.mirror`; leave *"Sun drifts toward"* on
+**Off** to keep the plain sky view.
+
 ### Settings panel (v0.7.0+)
 
 The header now exposes a `⚙ Settings` button that opens an in-browser
