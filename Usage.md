@@ -64,19 +64,25 @@ before v0.6.0 can still be pinned, but without the motion line (the
 disc + aircraft anchor point are derived from the existing
 `payload_json`).
 
-#### Sky ⟷ Sensor view (v0.43.0)
+#### Camera orientation — rotated FOV box (v0.43.0)
 
-The default sketch is the **sky view** — geometric N/S/E/W with elevation up.
-But a rotated and/or mirrored camera (a star diagonal or a **Lunt** internal
-mirror swaps N/S; the sensor turned 90° puts West on the short edge) means the
-sketch doesn't match what you see in SharpCap — making *"which way do I nudge
-the Sun to catch the ISS?"* abstract.
+The sketch is the geometric **sky view** (N/S/E/W, elevation up). A rotated
+and/or mirrored camera (a star diagonal or a **Lunt** internal mirror swaps N/S;
+the sensor turned 90° puts West on the short edge) means the dashed FOV box
+doesn't match what you see in SharpCap — making *"which way do I nudge the Sun to
+catch the ISS?"* abstract.
 
-The **Sky / Sensor toggle** in the FOV header redraws the same transit **exactly
-as it appears on your sensor**: the rectangle upright (landscape, like SharpCap),
-the disc with an emphasised limb, the crossing track and compass rose rotated +
-mirrored into the camera frame, and a **"move Sun →"** cue for where to nudge the
-mount.
+The fix needs no mode switch: the **dashed sensor-FOV box is drawn rotated** into
+the camera's real orientation, right inside the one sky view. Its edges are
+labelled so it's unambiguous:
+
+- **W** — the **drift / West** edge (a blue tick),
+- **R** — your SharpCap image's **right** edge,
+- **T** — your SharpCap image's **top** edge.
+
+Read where the crossing track passes through the rotated box → that's where the
+Sun/ISS lands on *your* sensor. Identical on the web FOV and the **e-paper** (no
+toggle needed anywhere).
 
 Calibrate it once with a **drift test** — *Settings → Telescope & sensor →
 Camera orientation*:
@@ -85,10 +91,10 @@ Camera orientation*:
    (right / left / up / down).
 2. Tick *"Mirrored image"* if you use a star diagonal or a Lunt (it swaps N/S).
 
-On an **equatorial mount** that's all — the view rotates with the Sun over the
-day automatically (it tracks the parallactic angle from the body's position).
-Stored as `optics.driftWest` + `optics.mirror`; leave *"Sun drifts toward"* on
-**Off** to keep the plain sky view.
+On an **equatorial mount** that's all — the box rotates with the Sun over the day
+automatically (it tracks the parallactic angle from the body's position). Stored
+as `optics.driftWest` + `optics.mirror`; leave *"Sun drifts toward"* on **Off**
+to keep the plain axis-aligned box.
 
 ### Settings panel (v0.7.0+)
 
