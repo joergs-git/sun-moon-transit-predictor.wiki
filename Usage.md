@@ -37,26 +37,39 @@ preview pane (originally a click-to-open modal, v0.6.0). It auto-shows
 the most recently spotted live candidate whose minimum angular
 separation is under **1°** — i.e. visually close enough to actually
 intersect or graze the body — and refreshes on every 2 s state poll.
-Clicking a row in **Tracking** or **History** pins that entry into the
-pane (an orange bar marks the pinned row); the pin is released as soon
-as a newer qualifying live candidate (sep < 1°) arrives. Press
-**Escape** at any time to drop the pin and resume auto-tracking.
+**Clicking a row pins it** into the pane (an orange bar marks the pinned row).
+As of v0.45 you can pin **any** row, not just close passes:
+- **Real candidates** and **History** rows (a recorded/predicted transit, with
+  its full path),
+- any **Total live trackings** row — shows where *that* plane sits relative to
+  the disc right now (no path; a static snapshot, re-click to refresh),
+- a future **ISS / HST / Tiangong** transit from the **Sky plan** — preview an
+  upcoming pass before it is imminent.
+
+Press **Escape** any time to drop the pin and resume auto-tracking.
 
 The sketch itself shows:
 
-- **FOV rectangle** sized to the optical setup configured in
-  **Settings** (default 500 mm + ZWO ASI174MM → FOV ≈ 1.30° × 0.82°);
-  changes take effect on the next poll, no reload needed.
-- **Sun / Moon disc** centred at the body's apparent diameter
-  (Sun 0.53°, Moon 0.52°).
-- **Aircraft silhouette** scaled by line-of-sight distance using a
-  generic ~36 m airliner footprint — at 10 km this works out to
-  ~0.2°, roughly a third of the Sun's diameter.
-- **Apparent transit line** (dashed) connecting five samples of the
-  aircraft–body relative position at ±60, ±30 and 0 s around closest
-  approach, with an arrowhead in the direction of motion. Body drift
-  is subtracted per sample, so the line shows the path as seen through
-  a tracking mount keeping the disc centred.
+- **North-up frame (v0.45.2):** the view is oriented so celestial **North is up
+  and West is right** — the intuitive solar/astro convention — rather than the
+  raw alt-az frame. It follows the body over the day (parallactic angle); a
+  fixed N/S/E/W rose sits at the edges with a dashed **Z** tick toward the
+  zenith. (Falls back to the alt-az EL↑/AZ→ frame if no observer latitude.)
+- **Dynamic zoom (v0.45.0):** for a wide pass the disc, the sensor box and the
+  aircraft all scale **down together** so the plane stays on canvas at a sensible
+  distance (a 3° pass → small disc + small box). Never zooms in past the disc-
+  centred scale.
+- **FOV rectangle** sized to the optical setup in **Settings** (default 500 mm +
+  ZWO ASI174MM → FOV ≈ 1.30° × 0.82°), drawn **rotated** to your camera
+  orientation when calibrated (see [Camera orientation](#camera-orientation--rotated-fov-box-v0430)).
+- **Sun / Moon disc** at the body's apparent diameter (Sun 0.53°, Moon 0.52°).
+- **Aircraft silhouette** scaled by line-of-sight distance (generic ~36 m
+  airliner footprint), rotated to the heading — or, when a wide pass has shrunk
+  it to an illegible blob (sep > 2°), a clear diagonal **✕ marker** at its
+  position instead.
+- **Apparent transit line** (dashed) through the path samples around closest
+  approach, arrowhead in the direction of motion. Body drift is subtracted per
+  sample, so the line reads as in a tracking-mount eyepiece (disc centred).
 
 The sketch is built client-side from a small `transitPath` array that
 the tracker attaches to every `TransitCandidate`. History rows written
