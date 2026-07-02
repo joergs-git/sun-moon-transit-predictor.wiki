@@ -122,11 +122,26 @@ form for the three configuration areas you actually touch in the field:
   `••••<last4>` so a page reload (or a forgotten browser tab) cannot
   leak the secret. Leaving the masked value untouched on save keeps
   the existing credentials.
-- **Telescope & sensor** — focal length, sensor width/height in mm,
-  pixel count, and a free-text sensor name. The FOV preview pane picks
-  the new optics up on the next state poll, no reload needed.
+- **Telescope & sensor** — focal length, sensor width/height in mm and a
+  free-text sensor name. The FOV preview pane picks the new optics up on the
+  next state poll, no reload needed. **Scope presets (v0.48.0)** — save the full
+  optical setup (focal length + sensor mm **+ camera orientation**
+  `driftWest`/`mirror`, since swapping a scope usually swaps the camera too) as
+  a named preset and switch rigs in one click; a preset copies its setup into
+  the live optics fields server-side, so it persists.
 - **Tracker** — `horizonS`, `thresholdDeg`, `looseThresholdDeg`,
-  `minAltitudeM`, `minBodyElevationDeg` (v0.30.37+). All hot-reload.
+  `minAltitudeM`, `minBodyElevationDeg` (v0.30.37+). All hot-reload. Note
+  (v0.52.0): the body-observability floor now follows the lowest configured
+  scope `minElevationDeg` **regardless of whether SharpCap capture is enabled** —
+  set your scope floor to 10° and 10–20° Sun/Moon transits are tracked and shown
+  as observable even with auto-capture off (previously the "< 20°" banner hid
+  them). See Advanced → *How the prediction works*.
+- **Aircraft-class filter (v0.48.0)** — restrict the **whole pipeline**
+  (candidates → display → SharpCap arming → Pushover → e-paper) to chosen
+  operator classes: **military / general-aviation / commercial**. Classification
+  is heuristic from data dump1090 already provides (call-sign prefix incl.
+  GAF/NATO, ICAO military address blocks, ADS-B emitter category, registration
+  vs flight-number pattern) — no extra lookup. Off by default (all traffic).
 - **AirNav Radar API** — bearer token (masked after save).
 - **SharpCap capture trigger** — toggle, host/port for the main rig,
   per-rig list (`targets[]`) with body / pre-buffer / post-buffer /
@@ -441,6 +456,24 @@ below).
   **not** fail the refresh of the others. No network at install time? The
   timer retries — or run the command above once you're online.
 
+* **ISS supplemental ephemeris — SUP-GP (v0.54.0).** The ISS uses Celestrak's
+  **supplemental** feed (`sup-gp.php?FILE=iss`) instead of the standard element
+  set: an operator ephemeris of ~60 six-hourly segments spanning ~15 days,
+  **including planned reboosts**. `loadIssTle` keeps every segment and
+  propagates each event from the segment nearest its time, so a pass is
+  predicted from a < 3 h-old element (→ 🟢 green confidence, see below) and the
+  maneuver is already modelled. The Sky-plan header shows `ISS ephemeris N.N d ·
+  K seg` when a segmented set is loaded. HST/Tiangong stay on the standard feed.
+
+* **Event-driven pre-run refresh — `stp-tle-guard.timer` (v0.53.0).** Alongside
+  the daily timer, a light guard (`scripts/auto-refresh-tle.js`, every 3 h) asks
+  the running service which ISS runs are upcoming and fetches a fresh ephemeris
+  **only** when a run is within `STP_TLE_LEAD_H` (24 h) **and** the current set
+  is older than `STP_TLE_FRESH_H` (10 h) — otherwise it does nothing (zero
+  Celestrak load on quiet days). This keeps the ephemeris freshest right before
+  a pass, which a fixed daily cron cannot. `install-pi5.sh` installs + enables
+  it; re-run the installer once after upgrading from < v0.53.0 to pick it up.
+
 * **Tuning** (`config/service.json → iss`): `horizonMs` (how far ahead to
   scan for the next Sun/Moon transit, default **14 days** — these are weeks
   apart at a fixed site; raising it costs more CPU per recompute since the
@@ -565,12 +598,18 @@ yet tell you how far the centre line misses you by (a possible future
 
 ### Good to know — satellite transit prediction is only reliable a few days out
 
-SGP4 propagated from a TLE drifts roughly **1–3 km/day cross-track** (more
-after an ISS reboost). The transit *centre line* is only ~4–5 km wide and
-the Sun/Moon disc is 0.5°, so a transit predicted **> ~3 days** ahead is
-essentially noise: it appears, then **vanishes after the next daily TLE
-refresh** (and a different phantom may appear). This is physics, not a bug,
-and applies to all three satellites equally.
+SGP4 propagated from a single TLE drifts roughly **1–3 km/day cross-track**
+(more after an ISS reboost). The transit *centre line* is only ~4–5 km wide and
+the Sun/Moon disc is 0.5°, so a transit predicted **> ~3 days** ahead from one
+element is essentially noise: it appears, then **vanishes after the next daily
+TLE refresh** (and a different phantom may appear). This is physics, not a bug.
+
+> **The ISS is now the exception (v0.54.0).** Because the ISS uses the
+> **supplemental multi-segment ephemeris** (SUP-GP, above), each event is
+> propagated from a segment within ~3 h of it — including across planned
+> reboosts — so an ISS pass stays sharp (🟢 green) even days out, as long as the
+> ephemeris set covers it (~15 days). HST/Tiangong still follow the single-TLE
+> "reliable a few days out" rule.
 
 Consequences in this tool (v0.10.9+):
 

@@ -336,8 +336,8 @@ classifications).
 ## Status
 
 
-Production-ready and in daily use; ~78 named milestones (M1 → M78,
-covering v0.0 → v0.30.39). Detailed history with per-milestone scope
+Production-ready and in daily use; ~90 named milestones (M1 → M90,
+covering v0.0 → v0.54.0). Detailed history with per-milestone scope
 lives in **[`MILESTONES.md`](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/MILESTONES.md)**. For "what changed in
 release X" see `git log --oneline`.
 
@@ -535,4 +535,4 @@ you want the full reconstruction.
 - **0.5 - 2 seconds** is a typical disc-crossing time for an airliner.
 - **~120 s** is the worst case for the outcome-verdict pipeline to
   settle on the final filename (lifecycle-stale + outcome-wait).
-- **78 named milestones**, M1 → M78, in `MILESTONES.md`.
+- **~90 named milestones**, M1 → M90, in `MILESTONES.md`.

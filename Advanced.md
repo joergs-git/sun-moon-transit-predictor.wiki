@@ -251,9 +251,16 @@ Every poll cycle (default every 2 s) the service answers one question:
 1. **Sky position.** Topocentric Az/El of the Sun and Moon are computed for
    the configured observer (WGS84, refraction-corrected). Bodies below the
    observability floor (default **20°**, auto-widened down to the lowest
-   enabled rig's `minElevationDeg` since v0.30.37, hard-floored at 5°) are
+   configured rig's `minElevationDeg` since v0.30.37, hard-floored at 5°) are
    flagged `observable: false` and skipped — the floor keeps obstructions,
-   haze, and refraction residuals out of the budget.
+   haze, and refraction residuals out of the budget. **Since v0.52.0 the floor
+   follows the configured scope `minElevationDeg` regardless of whether SharpCap
+   auto-capture is enabled** — min-elevation is a *what-to-track* preference,
+   orthogonal to *whether-to-record*. (Previously a user who set a 10° scope
+   floor but left capture off still got the hardcoded 20° floor: the "Sun/Moon
+   below observable limit (< 20°)" banner showed and every 10–20° transit was
+   silently dropped.) Fresh installs are unchanged (the `sharpcap.minElevationDeg`
+   default is 20°).
 2. **Aircraft position.** Each aircraft from `dump1090-fa`'s `aircraft.json`
    is converted WGS84 → ECEF → ENU into Az/El relative to the same observer,
    using `alt_geom` (fallback `alt_baro`) as MSL. ADS-B `seen_pos` latency is

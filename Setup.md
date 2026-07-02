@@ -151,7 +151,7 @@ for the cases where you want to push the setup further.
 | **Active cooling case** (Argon ONE V3, Pi 5 official cooler, etc.) | The Pi 5 throttles under sustained load; the tracker tick is light but if you co-host other services you'll want active cooling. |
 | **External USB-C SSD** | Move `data/history.db` and `data/lifecycle.json` off the SD card by symlinking the `data/` directory. Massively extends SD-card life for multi-year deployments. |
 | **Pushover account** ([pushover.net](https://pushover.net)) | Phone notifications for the three transit stages. The pipeline runs fine without it (`pushover.enabled=false`), but you'll only see transits in the web UI. |
-| **Windows PC running [SharpCap](https://www.sharpcap.co.uk/)** + camera | Only if you want the predictor to *automatically start a capture* the moment a transit goes imminent (too tight a window — often < 30 s — for SharpCap's own Sequencer). Runs a tiny stdlib-only Python listener inside SharpCap (4.x uses embedded **CPython**, not IronPython — the listener is portable across both); the Pi triggers it over TCP. Multi-rig: drive several scopes/PCs in parallel via `sharpcap.targets[]`. See **[SharpCap capture trigger](#sharpcap-capture-trigger-optional)**. Off by default. |
+| **Windows PC running [SharpCap](https://www.sharpcap.co.uk/)** + camera | Only if you want the predictor to *automatically start a capture* the moment a transit goes imminent (too tight a window — often < 30 s — for SharpCap's own Sequencer). Runs a tiny stdlib-only Python listener inside SharpCap (4.x uses embedded **CPython**, not IronPython — the listener is portable across both); the Pi triggers it over TCP. Multi-rig: drive several scopes/PCs in parallel via `sharpcap.targets[]`. **Windows install (step-by-step): → [`scripts/sharpcap/README.md`](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/scripts/sharpcap/README.md)** — a one-line PowerShell installer (`install.ps1`) that auto-updates on every SharpCap launch, plus folder/transfer config and a manual-install fallback. Concept + protocol: [SharpCap capture trigger](Advanced#sharpcap-capture-trigger-optional). Off by default. |
 | **Waveshare 4.2" B/W e-paper panel** (SPI, 400×300) | A **browserless** physical readout — clock, location, live count and the soonest Real candidates (ETA, altitude, speed, distance, angle) plus Sky-now + an FOV preview. Plugs onto the Pi's 40-pin header (SPI, **not** I2C). Configured entirely from the web Settings panel; can also be driven from a **remote** predictor over the LAN. See **[E-paper display](#-e-paper-display-optional-v0310)**. Off by default. |
 
 ### Required software (installed by `scripts/install-pi5.sh`)
@@ -295,8 +295,13 @@ bash scripts/install-pi5.sh
 5. unless `--no-auto-update`: installs `stp-update.timer` (nightly) +
    `stp-update.path` (version-badge click-to-update) + the narrow sudoers
    rule,
-6. **always** installs `stp-tle.timer` (daily ISS TLE refresh) and does one
-   initial TLE fetch, so the ISS feature is active out of the box.
+6. **always** installs `stp-tle.timer` (daily ISS TLE refresh) **and
+   `stp-tle-guard.timer`** (v0.53.0 — event-driven pre-run refresh, every 3 h;
+   fetches a fresh ISS ephemeris only when a pass is imminent so night runs stay
+   🟢 green) and does one initial TLE fetch, so the ISS feature is active out of
+   the box. Re-run the installer once after upgrading from < v0.53.0 to add the
+   guard timer (the click-to-update flow pulls code but does not install new
+   systemd units).
 
 After it finishes, browse to `http://<pi-ip>:8081/`. Logs:
 `journalctl -u stp.service -f`.
@@ -325,6 +330,30 @@ bash scripts/install-pi5.sh --non-interactive
 ```
 
 The full env-var list is in the script's header (`bash scripts/install-pi5.sh --help`).
+
+
+## Off-road use — WiFi onboarding & Ethernet (v0.51.0+)
+
+For a portable rig taken to a dark site with no known WiFi, the Pi keeps itself
+reachable with **zero terminal config**:
+
+- **Auto-AP onboarding (v0.51.0).** On boot, NetworkManager gets a grace period
+  to autoconnect a saved home WiFi. If none is in range, a failover unit
+  (`stp-wifi-failover.service`) hosts the Pi's own **access point** (`connect-or-host`)
+  so you can join from a phone/iPad. The AP serves DHCP (NetworkManager shared
+  mode, gateway **10.42.0.1**); join it, open **`http://10.42.0.1:8081`**, and
+  the web UI (and the e-paper panel) walk you through **scanning + joining** a
+  real network, which is saved for next boot. While hosting, the Pi periodically
+  drops the AP briefly to re-probe for a known network, so driving back into
+  home-WiFi range auto-rejoins.
+- **Ethernet-aware (v0.52.0).** If a **wired** link is up (the box is already
+  reachable over the cable), the AP is **not** hosted — and is torn down if the
+  cable is plugged in while hosting. Opt out with `STP_WIFI_IGNORE_ETH=1` in
+  `stp-wifi-failover.service`. The web UI + e-paper work identically over eth0 or
+  wlan0 (the server binds `0.0.0.0`).
+- **Finding the box.** On startup the service logs the reachable URL(s) incl. the
+  LAN IP (`web UI ready → http://localhost:8081/ · http://<lan-ip>:8081/`), so you
+  don't have to hunt for the address (`journalctl -u stp.service`).
 
 
 ## Service control (systemd)
