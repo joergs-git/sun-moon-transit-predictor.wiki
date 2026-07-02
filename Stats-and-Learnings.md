@@ -1,3 +1,5 @@
+> 🛰 **Sun-Moon Transit Predictor** wiki — [Home](Home) · [Setup](Setup) · [Usage](Usage) · [Advanced](Advanced) · [Reference](Reference) · [↩ README](https://github.com/joergs-git/sun-moon-transit-predictor#readme)
+
 # 📊 Statistics & Learnings
 
 The service records every near-miss, transit and prediction into a local

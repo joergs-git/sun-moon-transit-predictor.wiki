@@ -2,33 +2,23 @@
 
 # 🚀 Setup — install & run
 
-## Contents
-- [Quick start (Raspberry Pi)](#quick-start-raspberry-pi)
-- [Hardware + software bill of materials](#hardware--software-bill-of-materials)
-- [ADS-B receiver setup (dump1090-fa + AirNav FlightStick)](#ads-b-receiver-setup-dump1090-fa--airnav-flightstick)
-- [Quick install on the Pi 5](#quick-install-on-the-pi-5)
-- [Service control (systemd)](#service-control-systemd)
-- [Updating the service](#updating-the-service)
+> Catch an aircraft — or the ISS — crossing the **Sun or Moon**, automatically.
+> A Raspberry Pi listens to every plane your antenna can hear, runs the geometry
+> for *your* exact spot on Earth, and pings your phone (and optionally fires your
+> camera) in the seconds before one slides across the disc. **Two cheap parcels,
+> one install command, ~15 minutes.** After that it runs unattended for months,
+> browser-administered, drawing ~5 W.
 
 ---
 
-## Quick start (Raspberry Pi)
+## 🚀 Quick start (Raspberry Pi) — 3 steps
 
+**You need two cheap parcels (~15 min):**
 
-**Catch an aircraft — or the ISS — crossing the Sun or Moon, automatically.**
-A little Raspberry Pi listens to every plane your antenna can hear, runs the
-geometry for *your* exact spot on Earth, and pings your phone (and optionally
-fires your camera) in the seconds before one slides across the disc. Set it up
-once; it then runs unattended for months, browser-administered, drawing ~5 W.
+1. **An ADS-B receiver** — an RTL-SDR USB stick + a 1090 MHz antenna (~€30). [Example bundle](https://amzn.eu/d/03rcjsBg)
+2. **A Raspberry Pi** (Pi 4 or 5) + microSD card + USB-C power (~€80). [Example kit](https://amzn.eu/d/0gSlAqV8)
 
-You need **two cheap parcels** and about 15 minutes:
-
-1. **An ADS-B receiver** — an RTL-SDR USB stick + a 1090 MHz antenna (~€30).
-   [Example bundle](https://amzn.eu/d/03rcjsBg)
-2. **A Raspberry Pi** (Pi 4 or 5) + microSD card + USB-C power (~€80).
-   [Example kit](https://amzn.eu/d/0gSlAqV8)
-
-Then three steps:
+Then three steps — everything here is copy-paste:
 
 ```bash
 # 1. Flash "Raspberry Pi OS Lite (Legacy, 64-bit)" with Raspberry Pi Imager.
@@ -46,25 +36,41 @@ That single line installs **everything**: the ADS-B decoder (`dump1090-fa`)
 auto-updater. After that, **everything else lives in your browser** — your
 location, your telescope optics, your phone alerts, your capture rigs.
 
+### ✅ Done
+
+Browse to `http://<pi-ip>:8081/` and configure your site in the web UI. The Pi
+now sits in a corner, draws ~5 W, and runs unattended for months.
+
 > **Already have an ADS-B feed?** (an existing `dump1090`, a PiAware box, a
 > network `aircraft.json`) Skip the receiver install with
 > `... bootstrap-pi5.sh | bash -s -- --no-dump1090`, then point `adsb.url` at
 > your feed.
 >
 > **Want zero prompts** (cloud-init / Ansible)? Pass coordinates as env vars —
-> see [Install on the Pi](#quick-install-on-the-pi-5).
+> see *Install options & flags* below.
 
-Everything below is the long-form version: the full shopping list, every
-install option, how the prediction works, and the complete reference.
+---
 
+## 📖 Details & options
 
-## Hardware + software bill of materials
+<sub>Open only what you need — the quick start above is the whole happy path for a single Pi.</sub>
 
+**On this page:**
+🛒 [Full bill of materials](#user-content-bom) ·
+📡 [ADS-B receiver (manual)](#user-content-adsb) ·
+💿 [Install options & flags](#user-content-install) ·
+📶 [Off-road WiFi & Ethernet](#user-content-offroad) ·
+🎛 [Service control (systemd)](#user-content-service) ·
+🔄 [Updating the service](#user-content-updating)
+
+<a id="user-content-bom"></a>
+<details>
+<summary><b>🛒 Full bill of materials — hardware, software, services</b></summary>
 
 ### Shopping list — the short answer
 
-If you only want the bottom-line "what do I order to make this work",
-it is essentially **two parcels**:
+If you only want the bottom-line "what do I order to make this work", it is
+essentially **two parcels**:
 
 **A. A tiny 1090 MHz ADS-B receiver — USB stick + antenna.**
 A short, telescopic 1090 MHz antenna plus an RTL-SDR-based USB dongle. A more
@@ -93,7 +99,7 @@ Example: [piezo buzzer](https://amzn.eu/d/0bKdLEn7). Wiring + signals are in the
 display docs.
 
 **That's it.** Plug the dongle into the Pi, antenna into the dongle, Pi
-into your network, follow the one-liner installer below, and from then
+into your network, follow the one-liner installer, and from then
 on **everything else lives in your browser** — your observer location,
 your telescope optics, your Pushover notification target, your SharpCap
 capture rigs. After setup the Pi sits in a corner, draws maybe 5 W, and
@@ -101,7 +107,7 @@ runs unattended for months at a time.
 
 #### Why does it have to be local on a Pi at home?
 
-In principle one *could* host this as an internet service, but two
+In principle one *could* host this as an internet service, but three
 constraints make the Pi-at-home form factor the obvious choice:
 
 1. **You only care about the sky above YOUR observatory.** The maths
@@ -121,11 +127,9 @@ constraints make the Pi-at-home form factor the obvious choice:
 
 Hence: small Pi + small dongle + small antenna, on your LAN, near your
 telescope. Once installed it is browser-administered and effectively
-maintenance-free.
-
-The detailed bills of materials below add the optional + situational
-items (active LNA, PoE HAT, external SSD, SharpCap integration, etc.)
-for the cases where you want to push the setup further.
+maintenance-free. The tables below add the optional + situational items
+(active LNA, PoE HAT, external SSD, SharpCap integration, etc.) for the
+cases where you want to push the setup further.
 
 ### Required hardware
 
@@ -152,14 +156,14 @@ for the cases where you want to push the setup further.
 | **External USB-C SSD** | Move `data/history.db` and `data/lifecycle.json` off the SD card by symlinking the `data/` directory. Massively extends SD-card life for multi-year deployments. |
 | **Pushover account** ([pushover.net](https://pushover.net)) | Phone notifications for the three transit stages. The pipeline runs fine without it (`pushover.enabled=false`), but you'll only see transits in the web UI. |
 | **Windows PC running [SharpCap](https://www.sharpcap.co.uk/)** + camera | Only if you want the predictor to *automatically start a capture* the moment a transit goes imminent (too tight a window — often < 30 s — for SharpCap's own Sequencer). Runs a tiny stdlib-only Python listener inside SharpCap (4.x uses embedded **CPython**, not IronPython — the listener is portable across both); the Pi triggers it over TCP. Multi-rig: drive several scopes/PCs in parallel via `sharpcap.targets[]`. **Windows install (step-by-step): → [`scripts/sharpcap/README.md`](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/scripts/sharpcap/README.md)** — a one-line PowerShell installer (`install.ps1`) that auto-updates on every SharpCap launch, plus folder/transfer config and a manual-install fallback. Concept + protocol: [SharpCap capture trigger](Advanced#sharpcap-capture-trigger-optional). Off by default. |
-| **Waveshare 4.2" B/W e-paper panel** (SPI, 400×300) | A **browserless** physical readout — clock, location, live count and the soonest Real candidates (ETA, altitude, speed, distance, angle) plus Sky-now + an FOV preview. Plugs onto the Pi's 40-pin header (SPI, **not** I2C). Configured entirely from the web Settings panel; can also be driven from a **remote** predictor over the LAN. See **[E-paper display](#-e-paper-display-optional-v0310)**. Off by default. |
+| **Waveshare 4.2" B/W e-paper panel** (SPI, 400×300) | A **browserless** physical readout — clock, location, live count and the soonest Real candidates (ETA, altitude, speed, distance, angle) plus Sky-now + an FOV preview. Plugs onto the Pi's 40-pin header (SPI, **not** I2C). Configured entirely from the web Settings panel; can also be driven from a **remote** predictor over the LAN. See **[E-paper display](Usage#e-paper-display-optional-v0310)**. Off by default. |
 
 ### Required software (installed by `scripts/install-pi5.sh`)
 
 | Item | What it does |
 |---|---|
 | **Raspberry Pi OS Lite, 64-bit — *Legacy* (Bullseye)** | **Use the Legacy image.** In Raspberry Pi Imager: *Choose OS → Raspberry Pi OS (other) → "Raspberry Pi OS Lite (Legacy, 64-bit)"*. This is the **known-good** image — the current (Bookworm) Lite image caused dependency/version trouble with the ADS-B + Node stack during bring-up. Set hostname, SSH key and Wi-Fi in the Imager's "Edit Settings" before flashing for a zero-touch first boot. |
-| **`dump1090-fa`** (FlightAware) | The ADS-B decoder for the RTL-SDR / AirNav FlightStick — exposes `aircraft.json` on `http://localhost:8080/data/aircraft.json` (polled every 2 s). **Not** in the default repos — but the `bootstrap-pi5.sh` one-liner installs it **by default** (skip with `--no-dump1090`). Manual steps: **[ADS-B receiver setup](#ads-b-receiver-setup-dump1090-fa--airnav-flightstick)** below. |
+| **`dump1090-fa`** (FlightAware) | The ADS-B decoder for the RTL-SDR / AirNav FlightStick — exposes `aircraft.json` on `http://localhost:8080/data/aircraft.json` (polled every 2 s). **Not** in the default repos — but the `bootstrap-pi5.sh` one-liner installs it **by default** (skip with `--no-dump1090`). Manual steps: *ADS-B receiver (manual)* below. |
 | **Node.js 22+** | Runtime. Pulled from NodeSource by the installer if absent. Needs `--experimental-sqlite` on Node 22; stable on Node 24+. |
 | **`git`** | Not on a fresh Pi OS Lite image — `sudo apt-get install -y git` first (the `bootstrap-pi5.sh` one-liner does this for you). |
 | **This repo** (`sun-moon-transit-predictor`) | `git clone https://github.com/joergs-git/sun-moon-transit-predictor.git` — contains `bin/stp.js`, the systemd units in `systemd/`, the install + auto-update scripts in `scripts/`, the web UI in `web/`. |
@@ -172,14 +176,16 @@ for the cases where you want to push the setup further.
 | **OpenSky Network** account (free) | Optional schedule augmentation: backfills the predictor's watchlist with flights you may not have seen yourself yet. Configured via `scripts/refresh-schedule.js`. Off by default. |
 | **AirNav On-Demand API v2** (paid, token) | Optional rich airframe + live route + **photo** for an aircraft. Paste the bearer token from `airnavradar.com/api/dashboard` into **⚙ Settings → AirNav Radar API** (stored masked in `service.json`, **server-side only** — the browser uses our `/api/acinfo` proxy). **Each upstream call is billed in credits**, so it is fetched **only** on an explicit row click (FOV box) or a flight-number hover, and cached per airframe for the session (static data 6 h, live 60 s). Off until a token is set. |
 
+</details>
 
-## ADS-B receiver setup (dump1090-fa + AirNav FlightStick)
+<a id="user-content-adsb"></a>
+<details>
+<summary><b>📡 ADS-B receiver setup — manual (dump1090-fa + AirNav FlightStick)</b></summary>
 
-
-**The [Quick start](#-quick-start-raspberry-pi) one-liner already does all of
-this for you** — `bootstrap-pi5.sh` installs `dump1090-fa` + the RTL-SDR
-driver by default. This section is the manual reference: what those steps
-actually are, for troubleshooting or if you ran with `--no-dump1090`.
+**The Quick start one-liner already does all of this for you** —
+`bootstrap-pi5.sh` installs `dump1090-fa` + the RTL-SDR driver by default. This
+section is the manual reference: what those steps actually are, for
+troubleshooting or if you ran with `--no-dump1090`.
 
 The **AirNav RadarBox / AirNav ADS-B FlightStick** is a standard RTL-SDR
 (RTL2832U + R820T2, built-in 1090 MHz SAW filter) — it needs **no special
@@ -235,18 +241,19 @@ already matches this — nothing to configure on the app side.
 > degrees** you put in `config/observer.json` so the feed and the
 > predictor agree.
 
+</details>
 
-## Quick install on the Pi 5
+<a id="user-content-install"></a>
+<details>
+<summary><b>💿 Install options & flags — bootstrap, manual, zero-touch</b></summary>
 
-
-The [Quick start](#-quick-start-raspberry-pi) at the top is all most people
-need. This section is the full reference: every flag, the manual path, and
-the zero-touch first-boot recipe.
+The Quick start at the top is all most people need. This is the full
+reference: every flag, the manual path, and the zero-touch first-boot recipe.
 
 Recommended OS image: **Raspberry Pi OS Lite (Legacy, 64-bit)** — see the
-[Required software](#required-software-installed-by-scriptsinstall-pi5sh)
-note above; the Legacy image is the validated one. Set hostname, SSH key
-and Wi-Fi in the Imager's "Edit Settings" before flashing.
+*Required software* note in the bill of materials; the Legacy image is the
+validated one. Set hostname, SSH key and Wi-Fi in the Imager's "Edit Settings"
+before flashing.
 
 ### From a blank image (one-liner bootstrap)
 
@@ -331,8 +338,11 @@ bash scripts/install-pi5.sh --non-interactive
 
 The full env-var list is in the script's header (`bash scripts/install-pi5.sh --help`).
 
+</details>
 
-## Off-road use — WiFi onboarding & Ethernet (v0.51.0+)
+<a id="user-content-offroad"></a>
+<details>
+<summary><b>📶 Off-road use — WiFi onboarding & Ethernet (v0.51.0+)</b></summary>
 
 For a portable rig taken to a dark site with no known WiFi, the Pi keeps itself
 reachable with **zero terminal config**:
@@ -355,9 +365,11 @@ reachable with **zero terminal config**:
   LAN IP (`web UI ready → http://localhost:8081/ · http://<lan-ip>:8081/`), so you
   don't have to hunt for the address (`journalctl -u stp.service`).
 
+</details>
 
-## Service control (systemd)
-
+<a id="user-content-service"></a>
+<details>
+<summary><b>🎛 Service control (systemd)</b></summary>
 
 The installer registers `stp.service` as a systemd unit and starts it. From
 then on it auto-restarts on failure and comes back after a reboot. The
@@ -394,9 +406,11 @@ sudo rm /etc/systemd/system/stp.service
 sudo systemctl daemon-reload
 ```
 
+</details>
 
-## Updating the service
-
+<a id="user-content-updating"></a>
+<details>
+<summary><b>🔄 Updating the service — auto-update, click-to-update, manual, migration</b></summary>
 
 ### Auto-update is on by default
 
@@ -576,3 +590,5 @@ NAT does not expose. Workable patterns if you need near-real-time updates:
   `bash scripts/auto-update.sh` on the Pi after each merge to `main`.
 
 For a hobby setup the bundled nightly timer is almost always enough.
+
+</details>

@@ -1,3 +1,5 @@
+> 🛰 **Sun-Moon Transit Predictor** wiki — [Home](Home) · [Setup](Setup) · [Usage](Usage) · [Advanced](Advanced) · [Reference](Reference) · [↩ README](https://github.com/joergs-git/sun-moon-transit-predictor#readme)
+
 # ❓ FAQ & Troubleshooting
 
 Quick answers to the questions newcomers hit most. Most "it doesn't work"
