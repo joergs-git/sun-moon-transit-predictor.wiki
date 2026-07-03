@@ -367,8 +367,11 @@ reachable with **zero terminal config**:
 
 **✅ Off-road WiFi checklist — enable & verify**
 
-The auto-AP is **opt-in** (it switches the box to NetworkManager), so a plain
-install does *not* set it up. Do it once:
+Since **v0.56.3** the failover AP is the **default** for an interactive install and
+is **auto-enabled** on boxes already running NetworkManager (Pi OS Bookworm), so a
+normal install sets it up — just press **Enter** at the *"Set up off-road WiFi AP
+failover? [Y/n]"* prompt. Opt out with `--without-wifi-ap`. To enable it after the
+fact (e.g. it was declined, or a non-interactive install on a non-NM box), run once:
 
 ```bash
 # 1 · enable the failover AP (one-time). Set your ISO country.

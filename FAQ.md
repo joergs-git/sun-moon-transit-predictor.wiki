@@ -176,7 +176,7 @@ systemctl status stp-display.service --no-pager
 
 Two common causes:
 
-1. **The auto-AP was never installed.** It's **opt-in** (it changes the network stack, so the installer never does it implicitly). Install it with `sudo bash scripts/install-pi5.sh --with-wifi-ap` (needs a network briefly to fetch NetworkManager). Check whether it's there:
+1. **The auto-AP was never installed.** Since **v0.56.3** it's the **default** for an interactive install and auto-on when NetworkManager is already active, but it can still be absent — declined at the prompt, or a non-interactive install on a box not yet using NetworkManager (the stack is never switched silently). Install it with `sudo bash scripts/install-pi5.sh --with-wifi-ap` (needs a network briefly to fetch NetworkManager). Check whether it's there:
    ```bash
    systemctl status stp-wifi-failover.service     # "not-found" = feature not installed
    nmcli -t -f NAME connection show | grep sunmoontransits   # missing = no AP profile
