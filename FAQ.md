@@ -170,4 +170,61 @@ systemctl status stp-display.service --no-pager
 
 ---
 
+## Off-road WiFi & networking
+
+### The off-road Pi doesn't create its own WiFi — no `sunmoontransits` SSID appears
+
+Two common causes:
+
+1. **The auto-AP was never installed.** It's **opt-in** (it changes the network stack, so the installer never does it implicitly). Install it with `sudo bash scripts/install-pi5.sh --with-wifi-ap` (needs a network briefly to fetch NetworkManager). Check whether it's there:
+   ```bash
+   systemctl status stp-wifi-failover.service     # "not-found" = feature not installed
+   nmcli -t -f NAME connection show | grep sunmoontransits   # missing = no AP profile
+   ```
+2. **No WiFi country code set** (the usual silent killer). NetworkManager AP mode needs a **regulatory country** set and the radio unblocked, or the AP never starts:
+   ```bash
+   iw reg get                       # a country of "00" = UNSET → AP won't start
+   sudo raspi-config nonint do_wifi_country DE   # your ISO country
+   sudo rfkill unblock wifi
+   sudo nmcli connection up sunmoontransits      # bring the AP up now
+   ```
+   (Installs since v0.56.1 set the country automatically; older ones need the two lines above once.)
+
+**On Ethernet?** By design the AP is **suppressed while a wired link is up** (the box is already reachable). If the Pi is plugged into a foreign router at the new site, unplug the cable — or set `STP_WIFI_IGNORE_ETH=1` in `stp-wifi-failover.service`.
+
+### The e-paper shows `SERVER OFFLINE` when I take the panel off-network
+
+The panel renders **data** from its **Data source URL**. If that points at your *main* Pi (e.g. `192.168.1.15`) and you carry the panel out of range, it can't reach it → offline (`error 101` = network unreachable). For a **standalone** panel that uses its **own** predictor, blank the Data source URL: ⚙ Settings → E-paper → **Data source URL = (empty)** → it reads from the panel Pi's own service locally. (The panel Pi must run its own `stp.service` for that.)
+
+---
+
+## SharpCap capture & mount slew (Windows)
+
+### `install.ps1` fails with "running scripts is disabled on this system"
+
+That's Windows' Execution Policy, not a script error and not an admin problem. Run it via
+`powershell -ExecutionPolicy Bypass -File .\install.ps1` (nothing permanent changes), or once
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. Details in [`scripts/sharpcap/README.md`](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/scripts/sharpcap/README.md).
+
+### The mount won't slew / "ASCOM chooser unavailable"
+
+Install the free **ASCOM Platform** (ascom-standards.org) on the SharpCap PC, then pick your mount
+via the installer (`-ChooseMount`) or ⚙ Settings → Scopes → 🔭 Mount control → **Choose mount…**.
+Mount control is **off by default** and **never slews to the Sun / in daylight**. Always **bench-test**
+(Unpark → Slew → Park with someone watching) before arming the unattended sequence.
+
+### Two camera rigs share one mount — which listener drives it?
+
+Exactly **one**. Two ASCOM clients on one mount driver conflict. `-AddInstance` creates rig #2 **with
+no mount**; keep the mount on rig #1 only (answer "No" to *"own mount?"*). Two *separate* mounts →
+answer "own mount" (or `-MountProgId`) so rig #2 gets its own.
+
+### "OK" but SharpCap recorded nothing
+
+The listener replies `ok` the instant it *accepts* the trigger — the capture runs after. It almost
+always aborts because **no camera is selected / live preview isn't running**. See the Troubleshooting
+section of [`scripts/sharpcap/README.md`](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/scripts/sharpcap/README.md).
+
+---
+
 *Still stuck? Open an [issue](https://github.com/joergs-git/sun-moon-transit-predictor/issues) with the output of `systemctl status dump1090-fa stp.service` and the last ~30 lines of `journalctl -u stp.service`.*
