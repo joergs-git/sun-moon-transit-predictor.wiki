@@ -365,6 +365,43 @@ reachable with **zero terminal config**:
   LAN IP (`web UI ready → http://localhost:8081/ · http://<lan-ip>:8081/`), so you
   don't have to hunt for the address (`journalctl -u stp.service`).
 
+**✅ Off-road WiFi checklist — enable & verify**
+
+The auto-AP is **opt-in** (it switches the box to NetworkManager), so a plain
+install does *not* set it up. Do it once:
+
+```bash
+# 1 · enable the failover AP (one-time). Set your ISO country.
+cd ~/sun-moon-transit-predictor && git pull
+STP_WIFI_COUNTRY=DE bash scripts/install-pi5.sh --with-wifi-ap
+```
+
+This creates the `sunmoontransits` AP profile, enables `stp-wifi-failover.service`
++ `stp-wifi.path`, sets the WiFi **regulatory country** and **unblocks the radio**
+(both are set on *every* install since **v0.56.2** — without them the AP silently
+never starts and no SSID appears).
+
+```bash
+# 2 · verify
+iw reg get | grep country                    # NOT "00" — must be DE/GB/US/…
+rfkill list wifi                              # Soft/Hard blocked: no
+nmcli -t -f NAME connection show | grep sunmoontransits   # AP profile present
+systemctl status stp-wifi-failover.service    # active (running)
+```
+
+```
+# 3 · field test
+Take the known WiFi out of range (or `sudo nmcli radio wifi off` on the router).
+Wait ~1 min → the SSID  sunmoontransits  appears → join it from a phone/iPad →
+open  http://10.42.0.1:8081  → scan + connect a real network (saved for next boot).
+```
+
+AP password: printed in the installer log and shown on the **e-paper** panel.
+
+> **On Ethernet?** The AP is deliberately **not** hosted while a wired link is up
+> (the box is already reachable). Unplug the cable at the new site, or set
+> `STP_WIFI_IGNORE_ETH=1` in `stp-wifi-failover.service` to host anyway.
+
 </details>
 
 <a id="user-content-service"></a>
