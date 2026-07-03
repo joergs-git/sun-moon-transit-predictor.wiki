@@ -13,6 +13,7 @@
 | [🔭 Predictive watchlist](#predictive-watchlist-24-h-preview) | The 24 h "Expected today" preview built from your own history |
 | [🌐 Schedule augmentation](#schedule-augmentation-opensky-optional) | Optional OpenSky import for faster warm-up |
 | [🎥 SharpCap capture trigger](#sharpcap-capture-trigger-optional) | Auto-record a transit the instant it goes imminent |
+| [🔭 Mount control (ASCOM slew)](#mount-control-ascom-slew-optional) | Point the scope at the active night object; optional unattended sequence |
 | [🚦 Candidate lifecycle](#candidate-lifecycle-planned--radio--candidate--imminent--stale) | The five stages + look-ahead tuning |
 | [🧮 How the prediction works](#how-the-prediction-works) | The five-step, per-tick geometry pipeline |
 | [🔬 End-to-end pipeline reference](#end-to-end-pipeline-reference) | Full engineering view of every tick + job |
@@ -109,7 +110,7 @@ src/sharpcap.js sends one JSON line       RunCapture() after preRoll,
 ```
 
 - **Predictor side:** ⚙ **Settings → SharpCap capture trigger** — toggle on, set the Windows host + port, the pre-/post-roll (default −10 s / +10 s around the transit), the minimum elevation and a "push on trigger" option, then hit **Test trigger (2 s)**. Hot-reloads and persists to `config/service.json` (`sharpcap` block). **Off by default.**
-- **Windows side:** a one-shot PowerShell installer sets up a bootstrap that pulls the latest listener from GitHub on every SharpCap launch, plus an optional post-capture copy/move of the `.ser` to a network drive. The listener uses stdlib only (`socket`, `threading`, `json`, `time`, `subprocess`, `shutil`), runs on whatever Python SharpCap embeds (CPython in 4.x; IronPython in older builds — both work), so **no separate Python install** is needed.
+- **Windows side:** a one-shot PowerShell installer (`install.ps1`) sets up a bootstrap that pulls the latest listener from GitHub on every SharpCap launch. Since v0.55.2 it's a **friendly setup wizard** — run it with no flags and it walks you through the common setup (copy captures to a NAS folder? which ASCOM mount?) with sensible defaults; **a re-run keeps your existing config as the defaults** and never overwrites (rare `-FactoryReset` / `-Remove` flags exist for the edge cases). The listener uses stdlib only, runs on whatever Python SharpCap embeds (CPython in 4.x; IronPython in older builds), so **no separate Python install** is needed.
 
 > **Full Windows install (step-by-step) → [`scripts/sharpcap/README.md`](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/scripts/sharpcap/README.md)**
 > — covers the one-time SharpCap startup-script wiring, all `sharpcap` config keys, the machine-local NAS-copy folder config, the execution-policy story, the wire format and a hand-test recipe. Not duplicated here.
@@ -141,6 +142,21 @@ HH_MM_SS_Sun_p9999_4080e9_BER-LHR_sep021.ser
 
 **Outcome verdict (v0.30.33+).** ~60 s after the lifecycle entry finishes, the predictor sends a `type:"outcome"` packet. The listener appends `_confirmed` (entry reached imminent stage) or `_probempty` (entry faded before imminent — recording most likely shows empty sky) plus `_finalsepNNN` (drift at end) to the same file ON THE SSD, then the NAS upload uses the final tagged name. The 60 s wait gives a 20 GB upload time to settle without racing the rename.
 </details>
+
+---
+
+## Mount control (ASCOM slew) (optional)
+
+**What it does (v0.55.0):** goes one step past *recording* a pass to *pointing* at it. The predictor drives an **ASCOM mount** through the same SharpCap listener — `unpark → slew(RA/Dec) → track → park` — so it can put the scope on the active **night** object (a star, DSO or planet) before a pass, and optionally run an **unattended per-night sequence** (slew at T−`leadMinutes`, park when done) so a small-hours ISS × star pass records while you sleep.
+
+- **Slews to the OBJECT, never the fast mover.** The satellite/aircraft crosses at degrees/second — no mount blind-tracks that. The mount points at the fixed RA/Dec you frame; the mover streaks through.
+- **NEVER the Sun / never in daylight** — hard-blocked. Plus: object above a min elevation, sky dark, opt-in + armed per night, no slew during a capture. All gates are enforced by the predictor *before* any command is sent.
+- **Direct ASCOM, no Device Hub.** The listener talks `ASCOM.DriverAccess.Telescope` directly (SharpCap keeps only the camera). Pick your mount from the standard **ASCOM chooser** — no ProgID typing: the installer asks *"pick your mount?"* (or `-ChooseMount`), or use **⚙ Settings → Scopes → 🔭 Mount control → Choose mount…** in the browser.
+- **Blind goto** — no plate-solve here: framing accuracy = your **polar alignment**, so PA the mount first.
+
+**Setup + the full command set → [`scripts/sharpcap/README.md`](https://github.com/joergs-git/sun-moon-transit-predictor/blob/main/scripts/sharpcap/README.md)** (the *Mount control* section).
+
+> ⚠️ **Bench-test first.** With someone watching the mount, run Unpark → Slew → Park (the Settings buttons / `POST /api/mount`) before ever arming the unattended sequence.
 
 ---
 

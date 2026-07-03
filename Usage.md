@@ -695,17 +695,21 @@ satellite's path through the field and the **exact trigger time**.
 ### The Sky-target plan ("Drehbuch")
 
 When enabled, a **Sky-target plan** panel appears at the top of the page: a time-sorted timeline of
-every upcoming satellite × object pass.
+every upcoming satellite × object pass. **Since v0.56.0 its columns mirror the Live-tracking list
+above** (same names + formatters), so nothing has to be re-learnt — a field shows `—` when it doesn't
+apply to that pass kind (a naked-eye visible pass has no Sep; a transit has no Dur):
 
 | Column | Meaning |
 |---|---|
-| When | predicted closest-approach time |
-| Object | the framed sky target |
+| When | predicted closest-approach time (weekday + date when not today) |
+| ETA | countdown until the event (same as the Live-tracking ETA) |
+| Object | the framed sky target (or ☀/🌙 for a Sun/Moon transit, "naked-eye" for a visible pass) |
 | Sat | 🛰 ISS / HST / CSS (Tiangong) |
-| Type | **transit** (through the object/disc) vs **field** (within the framed FOV) |
-| El | satellite elevation at closest approach |
-| Miss | closest approach to the field centre (arcmin / °) |
-| In field | how long the satellite stays in the frame |
+| Type | **visible** (naked-eye overhead) · **transit** (through the object/disc) · **field** (within the framed FOV) |
+| Sep | minimum angular separation / miss at closest approach (same `Sep` as Live-tracking; `—` for a visible pass) |
+| El | satellite elevation — max elevation for a visible pass |
+| Az | compass direction: rise→set for a visible pass; ground-track bearing where known |
+| Dur | duration: the visible-pass length, or the time the satellite spends in the framed field |
 | Conf. | **prediction confidence** — see below |
 
 **Two views (toggle "next opportunity"):**
