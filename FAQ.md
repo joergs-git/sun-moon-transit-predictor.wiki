@@ -123,6 +123,25 @@ disc from *your exact spot*. Before assuming a bug, confirm:
 - **The Sun or Moon is actually up** and above the **20° elevation floor** the engine uses — nothing is predicted for a body below the horizon.
 - The **predictive watchlist** (24 h preview) shows upcoming geometry even when no plane is near yet — that's the place to look, not the live candidate list.
 
+### The Pi shows the wrong time — e-paper clock, Pushover plan alerts or "best hours" are off by an hour
+
+The predictions are **not** affected: every transit is computed in UTC. What you see is
+the Pi's **system timezone**, which Raspberry Pi Imager copied from the computer you
+flashed the card on — a card imaged in Germany and running in Portugal still says
+`Europe/Berlin`. Set the observatory's zone once and restart the service so Node picks
+it up:
+
+```bash
+timedatectl                                   # shows the current zone
+sudo timedatectl set-timezone Europe/Lisbon   # Madeira: Atlantic/Madeira · Azores: Atlantic/Azores
+sudo systemctl restart stp.service stp-display.service
+```
+
+Or pass `--timezone=Europe/Lisbon` (env `STP_TIMEZONE`) to the installer. Since v0.60.2 the
+web UI header clock gets a dotted underline + explanatory tooltip whenever the Pi's zone
+differs from your browser's, and Pushover plan alerts always print the zone (`… 14:05 WET`).
+Note the web UI itself always formats times in **your browser's** zone.
+
 ### Where do I set my location?
 
 ⚙ **Settings** in the web UI (applies live, no restart). It writes

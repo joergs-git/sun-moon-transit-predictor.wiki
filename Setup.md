@@ -320,6 +320,7 @@ Re-running the script keeps existing config files. Useful flags:
 | `--overwrite`        | Re-prompt for everything; rewrite both config files. |
 | `--non-interactive`  | Zero prompts; reads defaults from env vars (see below). Pairs well with cloud-init / Ansible / first-boot scripts. |
 | `--no-auto-update`   | Skip the nightly `stp-update.timer` install. |
+| `--timezone=ZONE`    | Set the Pi's **system timezone** to the observatory's (IANA name, e.g. `Europe/Lisbon`) via `timedatectl` before the service starts (v0.60.2). Without it the installer only reports the current zone. Same as `STP_TIMEZONE=ZONE`. |
 
 ### Zero-touch first-boot install
 
@@ -331,12 +332,26 @@ STP_LAT=52.2833 \
 STP_LON=7.4406 \
 STP_ELEV=50 \
 STP_GEOID_M=46 \
+STP_TIMEZONE=Europe/Berlin \
 STP_PUSHOVER_TOKEN=azGD…  \
 STP_PUSHOVER_USER=uQiR… \
 bash scripts/install-pi5.sh --non-interactive
 ```
 
 The full env-var list is in the script's header (`bash scripts/install-pi5.sh --help`).
+
+> **Timezone matters for a box that travels.** All predictions are computed in UTC,
+> but the Pi's own clock strings — the e-paper clock, Pushover *plan alerts*, the
+> Stats "best hours" — use the **system timezone**, and Raspberry Pi Imager copies
+> the zone of the machine you flashed the card on. A card imaged in Germany and
+> installed in Portugal keeps `Europe/Berlin`. Fix on the Pi (any time):
+>
+> ```bash
+> sudo timedatectl set-timezone Europe/Lisbon && sudo systemctl restart stp.service
+> ```
+>
+> The web UI compares the Pi's zone with your browser's and underlines the header
+> clock (tooltip explains) when they differ.
 
 </details>
 
